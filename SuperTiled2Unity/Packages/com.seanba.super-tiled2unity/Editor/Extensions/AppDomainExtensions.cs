@@ -40,7 +40,13 @@ namespace SuperTiled2Unity.Editor
             var derivedTypes = new List<Type>();
 
             //  Fix adapted from: https://stackoverflow.com/questions/7889228/how-to-prevent-reflectiontypeloadexception-when-calling-assembly-gettypes/12906892
+#if UNITY_6000_4_OR_NEWER
+            // GetAssemblies() is not recommended in Unity 6.4+.
+            // (It may return unloaded assemblies after a code reload).
+            foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
+#else
             foreach (var assembly in appDomain.GetAssemblies())
+#endif
             {
                 if (assembly != null)
                 {
@@ -53,7 +59,12 @@ namespace SuperTiled2Unity.Editor
 
         public static Type GetTypeFromName(this AppDomain appDomain, string className)
         {
+#if UNITY_6000_4_OR_NEWER
+            // Same thing as above
+            foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
+#else
             foreach (var assembly in appDomain.GetAssemblies())
+#endif
             {
                 var type = assembly.GetType(className);
 
